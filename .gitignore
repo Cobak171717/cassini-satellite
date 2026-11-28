@@ -1,0 +1,39 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Секреты и локальные настройки
+.env
+.env.*
+!.env.example
+
+# Результаты анализов (генерируются сервисом)
+results/
+
+# Файлы, которые создаёт examples/powershell/requests.ps1 в текущей папке
+/result.geojson
+/before.png
+/after.png
+/mask.png
+
+# Логи и временные файлы
+*.log
+*.tmp
+*.bak
+
+# Сборка C#, если пример собирают рядом
+bin/
+obj/
+
+# IDE / ОС
+.vscode/
+.idea/
+.vs/
+Thumbs.db
+desktop.ini
+.DS_Store
