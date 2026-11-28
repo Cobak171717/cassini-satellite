@@ -7,6 +7,6 @@ shapely==2.2.0
 pyproj==3.8.0
 pillow==13.0.0
 python-dotenv==1.2.4
-# тесты
+# tests
 pytest==9.2.0
 httpx==0.29.0

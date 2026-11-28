@@ -1,10 +1,10 @@
 {
  "type": "FeatureCollection",
- "analysis_id": "20261128T135653-3a8ed7c1",
+ "analysis_id": "20261128T151020-3bd2242c",
  "area_id": "dadia-evros-2023",
  "status": "changes_detected",
- "message": "Найдены изменения.",
- "created_at": "2026-11-28T13:57:27+00:00",
+ "message": "Changes detected.",
+ "created_at": "2026-11-28T15:10:47+00:00",
  "valid_pixel_percent": 100.0,
  "area_km2": 65.28,
  "before": {
@@ -64,15 +64,15 @@
   "collection": "sentinel-2-c1-l2a",
   "pixel_size_m": 20.0,
   "processing_crs": "EPSG:32635",
-  "reflectance": "DN * 0.0001 - 0.1 (scale/offset из STAC raster:bands, применён один раз)"
+  "reflectance": "DN * 0.0001 - 0.1 (scale/offset from STAC raster:bands, applied once)"
  },
  "definitions": {
-  "dndvi": "NDVI_before - NDVI_after (положительное = растительности стало меньше)",
+  "dndvi": "NDVI_before - NDVI_after (positive = less vegetation)",
   "dnbr": "NBR_before - NBR_after, NBR = (NIR-SWIR2)/(NIR+SWIR2)",
-  "coordinates": "WGS84 (EPSG:4326), порядок [lon, lat]"
+  "coordinates": "WGS84 (EPSG:4326), order [lon, lat]"
  },
  "notes": [
-  "Потеря растительности (падение NDVI). Это может быть обычная уборка урожая, покос, вспашка или вырубка — не считать пожаром без дополнительной проверки."
+  "Vegetation loss (NDVI drop). This may be a normal harvest, mowing, ploughing or logging - do not treat it as a fire without further checks."
  ],
  "images": {
   "before": {
@@ -166,7 +166,7 @@
  "features": [
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-1",
+   "id": "20261128T151020-3bd2242c-1",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -41535,7 +41535,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-1",
+    "id": "20261128T151020-3bd2242c-1",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 5587.68,
@@ -41544,12 +41544,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 139845,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-2",
+   "id": "20261128T151020-3bd2242c-2",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -42084,7 +42084,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-2",
+    "id": "20261128T151020-3bd2242c-2",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 32.39,
@@ -42093,12 +42093,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 819,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-3",
+   "id": "20261128T151020-3bd2242c-3",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -42247,7 +42247,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-3",
+    "id": "20261128T151020-3bd2242c-3",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 3.08,
@@ -42256,12 +42256,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 77,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-4",
+   "id": "20261128T151020-3bd2242c-4",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -42448,7 +42448,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-4",
+    "id": "20261128T151020-3bd2242c-4",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 3.0,
@@ -42457,12 +42457,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 75,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-5",
+   "id": "20261128T151020-3bd2242c-5",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -42571,7 +42571,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-5",
+    "id": "20261128T151020-3bd2242c-5",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 2.2,
@@ -42580,12 +42580,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 55,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-6",
+   "id": "20261128T151020-3bd2242c-6",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -42710,7 +42710,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-6",
+    "id": "20261128T151020-3bd2242c-6",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 1.92,
@@ -42719,12 +42719,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 48,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-7",
+   "id": "20261128T151020-3bd2242c-7",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -42881,7 +42881,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-7",
+    "id": "20261128T151020-3bd2242c-7",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 1.88,
@@ -42890,12 +42890,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 47,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-8",
+   "id": "20261128T151020-3bd2242c-8",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43002,7 +43002,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-8",
+    "id": "20261128T151020-3bd2242c-8",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 1.72,
@@ -43011,12 +43011,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 43,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-9",
+   "id": "20261128T151020-3bd2242c-9",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43171,7 +43171,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-9",
+    "id": "20261128T151020-3bd2242c-9",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 1.72,
@@ -43180,12 +43180,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 43,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-10",
+   "id": "20261128T151020-3bd2242c-10",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43308,7 +43308,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-10",
+    "id": "20261128T151020-3bd2242c-10",
     "area_id": "dadia-evros-2023",
     "class": "vegetation_loss",
     "area_ha": 1.08,
@@ -43317,12 +43317,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 27,
-    "note": "Потеря растительности (падение NDVI). Это может быть обычная уборка урожая, покос, вспашка или вырубка — не считать пожаром без дополнительной проверки."
+    "note": "Vegetation loss (NDVI drop). This may be a normal harvest, mowing, ploughing or logging - do not treat it as a fire without further checks."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-11",
+   "id": "20261128T151020-3bd2242c-11",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43407,7 +43407,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-11",
+    "id": "20261128T151020-3bd2242c-11",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 1.07,
@@ -43416,12 +43416,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 27,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-12",
+   "id": "20261128T151020-3bd2242c-12",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43506,7 +43506,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-12",
+    "id": "20261128T151020-3bd2242c-12",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 1.04,
@@ -43515,12 +43515,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 26,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-13",
+   "id": "20261128T151020-3bd2242c-13",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43589,7 +43589,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-13",
+    "id": "20261128T151020-3bd2242c-13",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 0.92,
@@ -43598,12 +43598,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 23,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-14",
+   "id": "20261128T151020-3bd2242c-14",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43688,7 +43688,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-14",
+    "id": "20261128T151020-3bd2242c-14",
     "area_id": "dadia-evros-2023",
     "class": "vegetation_loss",
     "area_ha": 0.8,
@@ -43697,12 +43697,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 20,
-    "note": "Потеря растительности (падение NDVI). Это может быть обычная уборка урожая, покос, вспашка или вырубка — не считать пожаром без дополнительной проверки."
+    "note": "Vegetation loss (NDVI drop). This may be a normal harvest, mowing, ploughing or logging - do not treat it as a fire without further checks."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-15",
+   "id": "20261128T151020-3bd2242c-15",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43755,7 +43755,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-15",
+    "id": "20261128T151020-3bd2242c-15",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 0.52,
@@ -43764,12 +43764,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 13,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-16",
+   "id": "20261128T151020-3bd2242c-16",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43838,7 +43838,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-16",
+    "id": "20261128T151020-3bd2242c-16",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 0.52,
@@ -43847,12 +43847,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 13,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-17",
+   "id": "20261128T151020-3bd2242c-17",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43929,7 +43929,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-17",
+    "id": "20261128T151020-3bd2242c-17",
     "area_id": "dadia-evros-2023",
     "class": "vegetation_loss",
     "area_ha": 0.52,
@@ -43938,12 +43938,12 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 13,
-    "note": "Потеря растительности (падение NDVI). Это может быть обычная уборка урожая, покос, вспашка или вырубка — не считать пожаром без дополнительной проверки."
+    "note": "Vegetation loss (NDVI drop). This may be a normal harvest, mowing, ploughing or logging - do not treat it as a fire without further checks."
    }
   },
   {
    "type": "Feature",
-   "id": "20261128T135653-3a8ed7c1-18",
+   "id": "20261128T151020-3bd2242c-18",
    "geometry": {
     "type": "Polygon",
     "coordinates": [
@@ -43980,7 +43980,7 @@
     ]
    },
    "properties": {
-    "id": "20261128T135653-3a8ed7c1-18",
+    "id": "20261128T151020-3bd2242c-18",
     "area_id": "dadia-evros-2023",
     "class": "possible_burn",
     "area_ha": 0.52,
@@ -43989,10 +43989,10 @@
     "before_date": "2023-07-19",
     "after_date": "2023-09-14",
     "pixel_count": 13,
-    "note": "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. Это спутниковый признак, а не подтверждённый пожар."
+    "note": "Possible burn scar: sharp dNBR increase where vegetation was present before. This is a satellite indicator, not a confirmed fire."
    }
   }
  ],
  "demo": true,
- "demo_note": "Сохранённый результат реального прогона (Sentinel-2 L2A, пожар Дадия/Эврос, август 2023). Это проверочный пример на лесу, не на поле."
+ "demo_note": "Saved result of a real run (Sentinel-2 L2A, Dadia/Evros fire, August 2023). This is a validation example on a forest, not on a field."
 }

@@ -1,4 +1,4 @@
-"""Конвейер анализа изменений между двумя периодами."""
+"""Change-detection pipeline between two periods."""
 from __future__ import annotations
 
 import json
@@ -27,43 +27,43 @@ log = logging.getLogger(__name__)
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 
 NOTE_BURN = (
-    "Возможная гарь: резкий рост dNBR на месте, где раньше была растительность. "
-    "Это спутниковый признак, а не подтверждённый пожар."
+    "Possible burn scar: sharp dNBR increase where vegetation was present before. "
+    "This is a satellite indicator, not a confirmed fire."
 )
 NOTE_VEG_LOSS = (
-    "Потеря растительности (падение NDVI). Это может быть обычная уборка урожая, покос, "
-    "вспашка или вырубка — не считать пожаром без дополнительной проверки."
+    "Vegetation loss (NDVI drop). This may be a normal harvest, mowing, "
+    "ploughing or logging - do not treat it as a fire without further checks."
 )
 
 
 class AnalysisInputError(ValueError):
-    """Ошибка во входных данных (API -> 400)."""
+    """Invalid input (API -> 400)."""
 
 
 @dataclass
 class PeriodComposite:
-    bands: dict[str, np.ndarray]   # отражение по каналам, NaN где нет данных
-    valid: np.ndarray              # пригодный пиксель (по SCL и каналам)
-    date_idx: np.ndarray           # индекс даты в used (-1 = нет)
+    bands: dict[str, np.ndarray]   # reflectance per band, NaN where there is no data
+    valid: np.ndarray              # usable pixel (by SCL and bands)
+    date_idx: np.ndarray           # index of the date in used (-1 = none)
     used: list[dict]               # [{date, scene_ids, pixel_percent}]
-    display: dict[str, np.ndarray]  # RGB для картинки (с подложкой из лучшей сцены)
+    display: dict[str, np.ndarray]  # RGB for the image (best scene as background)
 
 
 def _build_period(date_from: str, date_to: str, bbox: list[float], grid: Grid, aoi: np.ndarray) -> PeriodComposite:
     acqs = sentinel.search(bbox, date_from, date_to)[: settings.max_candidate_dates]
     if not acqs:
-        raise sentinel.NoScenesError(f"Нет сцен Sentinel-2 за период {date_from}..{date_to}")
+        raise sentinel.NoScenesError(f"No Sentinel-2 scenes for the period {date_from}..{date_to}")
 
-    # 1) Читаем только SCL (дёшево) и считаем долю чистых пикселей ИМЕННО над областью.
+    # 1) Read only SCL (cheap) and count clear pixels over the AREA itself, not the whole tile.
     with ThreadPoolExecutor(max_workers=6) as ex:
         scls = list(ex.map(lambda a: sentinel.read_scl(a, grid), acqs))
     n_aoi = max(int(aoi.sum()), 1)
     clear = [scl_clear_mask(s) & aoi for s in scls]
     order = sorted(range(len(acqs)), key=lambda i: -int(clear[i].sum()))
-    log.info("Период %s..%s: чистота над областью %s", date_from, date_to,
+    log.info("Period %s..%s: clear share over the area %s", date_from, date_to,
              [(acqs[i].date, round(100 * clear[i].sum() / n_aoi, 1)) for i in order])
 
-    # 2) Попиксельный композит: лучшая дата, затем дозаполнение следующими.
+    # 2) Per-pixel composite: best date first, then fill gaps from the next ones.
     bands = {b: np.full(grid.shape, np.nan, dtype="float32") for b in sentinel.REFLECTANCE_BANDS}
     filled = np.zeros(grid.shape, dtype=bool)
     date_idx = np.full(grid.shape, -1, dtype="int16")
@@ -93,17 +93,17 @@ def _build_period(date_from: str, date_to: str, bbox: list[float], grid: Grid, a
         if 100 * filled.sum() / n_aoi >= settings.composite_target_percent:
             break
 
-    if display is None:  # всё в облаках: покажем хотя бы лучшую сцену
+    if display is None:  # everything is cloudy: show at least the best scene
         refl = sentinel.read_reflectance(acqs[order[0]], grid, bands=("red", "green", "blue"))
         display = refl
-    else:  # там, где композит пустой, — подложка из лучшей сцены
+    else:  # where the composite is empty, use the best scene as background
         for b in ("red", "green", "blue"):
             hole = ~filled
             display[b] = np.where(hole, display[b], bands[b])
     return PeriodComposite(bands, filled, date_idx, used, display)
 
 
-# ---------- картинки ----------
+# ---------- images ----------
 
 def _to_wgs84_raster(arrs: list[np.ndarray], grid: Grid, resampling: Resampling, fill):
     w, s, e, n = grid.bounds
@@ -128,8 +128,8 @@ def _rgb_png(display: dict[str, np.ndarray], grid: Grid, path: Path) -> list[flo
 
 
 def _mask_png(classes: np.ndarray, valid: np.ndarray, aoi: np.ndarray, grid: Grid, path: Path) -> list[float]:
-    code = np.zeros(grid.shape, dtype="uint8")       # 0 = прозрачно
-    code[aoi & ~valid] = 3                            # нет данных
+    code = np.zeros(grid.shape, dtype="uint8")       # 0 = transparent
+    code[aoi & ~valid] = 3                            # no data
     code[classes == CLASS_VEG_LOSS] = 2
     code[classes == CLASS_BURN] = 1
     (c,), bounds = _to_wgs84_raster([code], grid, Resampling.nearest, np.uint8(0))
@@ -138,7 +138,7 @@ def _mask_png(classes: np.ndarray, valid: np.ndarray, aoi: np.ndarray, grid: Gri
     return bounds
 
 
-# ---------- основной вызов ----------
+# ---------- main entry point ----------
 
 def new_analysis_id() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid.uuid4().hex[:8]
@@ -166,8 +166,8 @@ def run_analysis(area_id: str, geom_wgs84: BaseGeometry, before: tuple[str, str]
 
     features = []
     status = "insufficient_data"
-    message = (f"Пригодных пикселей {valid_pct}% < {t.min_valid_percent}% (облака/тени/снег/вода/нет данных). "
-               "Результат ненадёжен, изменения не вычислялись. Попробуйте расширить периоды.")
+    message = (f"Usable pixels {valid_pct}% < {t.min_valid_percent}% (clouds/shadows/snow/water/no data). "
+               "The result is unreliable, changes were not computed. Try wider periods.")
     if valid_pct >= t.min_valid_percent:
         for cls, poly_utm, pix in vectorize(classes, grid, geom_utm, t.min_area_ha * 10_000, t.simplify_tolerance_m):
             m = pix & valid
@@ -193,18 +193,18 @@ def run_analysis(area_id: str, geom_wgs84: BaseGeometry, before: tuple[str, str]
                 },
             })
         features.sort(key=lambda f: -f["properties"]["area_ha"])
-        for n, f in enumerate(features, start=1):  # нумерация после сортировки: -1 = самый большой
+        for n, f in enumerate(features, start=1):  # numbering after sorting: -1 = largest
             f["id"] = f["properties"]["id"] = f"{analysis_id}-{n}"
         status = "changes_detected" if features else "no_changes"
-        message = ("Найдены изменения." if features else
-                   "Достаточно данных, изменений выше порогов не найдено.")
+        message = ("Changes detected." if features else
+                   "Enough data, no changes above the thresholds.")
 
     summary = {}
     for name in CLASS_NAMES.values():
         fs = [f for f in features if f["properties"]["class"] == name]
         summary[name] = {"count": len(fs), "area_ha": round(sum(f["properties"]["area_ha"] for f in fs), 2)}
 
-    # картинки
+    # images
     img_dir = out_dir / analysis_id
     img_dir.mkdir(parents=True, exist_ok=True)
     bounds = _rgb_png(pb.display, grid, img_dir / "before.png")
@@ -239,12 +239,12 @@ def run_analysis(area_id: str, geom_wgs84: BaseGeometry, before: tuple[str, str]
             "collection": settings.collection,
             "pixel_size_m": settings.pixel_size_m,
             "processing_crs": grid.crs.to_string(),
-            "reflectance": "DN * 0.0001 - 0.1 (scale/offset из STAC raster:bands, применён один раз)",
+            "reflectance": "DN * 0.0001 - 0.1 (scale/offset from STAC raster:bands, applied once)",
         },
         "definitions": {
-            "dndvi": "NDVI_before - NDVI_after (положительное = растительности стало меньше)",
+            "dndvi": "NDVI_before - NDVI_after (positive = less vegetation)",
             "dnbr": "NBR_before - NBR_after, NBR = (NIR-SWIR2)/(NIR+SWIR2)",
-            "coordinates": "WGS84 (EPSG:4326), порядок [lon, lat]",
+            "coordinates": "WGS84 (EPSG:4326), order [lon, lat]",
         },
         "notes": [NOTE_VEG_LOSS],
         "images": images,

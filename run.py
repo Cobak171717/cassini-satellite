@@ -1,4 +1,4 @@
-"""Запуск: .venv\\Scripts\\python run.py"""
+"""Run: .venv\\Scripts\\python run.py"""
 import uvicorn
 
 from app.config import settings

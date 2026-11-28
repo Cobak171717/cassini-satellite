@@ -1,4 +1,4 @@
-"""Настройки сервиса. Всё читается из переменных окружения / файла .env."""
+"""Service settings. Everything is read from environment variables / the .env file."""
 from __future__ import annotations
 
 import os
@@ -26,17 +26,17 @@ def _list(name: str, default: str) -> list[str]:
 
 @dataclass(frozen=True)
 class Thresholds:
-    # dNBR выше этого порога + растительность до события => possible_burn
+    # dNBR above this threshold + vegetation before the event => possible_burn
     dnbr_burn: float = _f("THRESHOLD_DNBR_BURN", 0.27)
-    # NDVI "до" выше этого порога => там была растительность
+    # NDVI "before" above this threshold => the pixel was vegetated
     ndvi_before_vegetated: float = _f("THRESHOLD_NDVI_BEFORE_VEGETATED", 0.3)
-    # падение NDVI (NDVI_до - NDVI_после) больше этого => vegetation_loss
+    # NDVI drop (NDVI_before - NDVI_after) above this => vegetation_loss
     dndvi_loss: float = _f("THRESHOLD_DNDVI_LOSS", 0.25)
-    # минимальная площадь полигона, га
+    # minimum polygon area, ha
     min_area_ha: float = _f("MIN_OBJECT_AREA_HA", 0.5)
-    # доля пригодных пикселей, ниже которой анализ считается ненадёжным, %
+    # share of usable pixels below which the analysis is considered unreliable, %
     min_valid_percent: float = _f("MIN_VALID_PIXEL_PERCENT", 60.0)
-    # допуск упрощения геометрии, метры
+    # geometry simplification tolerance, metres
     simplify_tolerance_m: float = _f("SIMPLIFY_TOLERANCE_M", 10.0)
 
     def as_dict(self) -> dict:
@@ -57,9 +57,9 @@ class Settings:
     cors_origins: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000"))
 
     stac_url: str = os.getenv("STAC_URL", "https://earth-search.aws.element84.com/v1")
-    # Проверено вживую: в sentinel-2-c1-l2a сырые DN содержат +1000, и scale/offset
-    # из STAC (0.0001 / -0.1) нужно применить ровно один раз. В старой sentinel-2-l2a
-    # offset уже вычтен из DN, хотя метаданные говорят обратное -> её не используем.
+    # Verified live: in sentinel-2-c1-l2a raw DNs still include +1000, and the STAC scale/offset
+    # (0.0001 / -0.1) must be applied exactly once. In the older sentinel-2-l2a the offset is
+    # already subtracted from the DNs although the metadata says otherwise -> not used.
     collection: str = os.getenv("STAC_COLLECTION", "sentinel-2-c1-l2a")
     pixel_size_m: float = _f("PIXEL_SIZE_M", 20.0)
     max_area_km2: float = _f("MAX_AREA_KM2", 200.0)
@@ -71,7 +71,7 @@ class Settings:
     http_timeout_s: int = _i("HTTP_TIMEOUT_S", 30)
     http_retries: int = _i("HTTP_RETRIES", 3)
 
-    results_dir: Path = BASE_DIR / os.getenv("RESULTS_DIR", "results")  # относительный путь -> от корня проекта
+    results_dir: Path = BASE_DIR / os.getenv("RESULTS_DIR", "results")  # relative path -> from project root
     examples_dir: Path = BASE_DIR / "examples"
 
     thresholds: Thresholds = field(default_factory=Thresholds)
@@ -79,9 +79,9 @@ class Settings:
 
 settings = Settings()
 
-# Классы SCL (Sentinel-2 Scene Classification):
+# SCL classes (Sentinel-2 Scene Classification):
 # 0 nodata, 1 saturated/defective, 2 dark area / topographic shadow, 3 cloud shadow,
 # 4 vegetation, 5 not vegetated, 6 water, 7 unclassified, 8 cloud medium prob,
 # 9 cloud high prob, 10 thin cirrus, 11 snow/ice.
-# Класс 2 НЕ исключаем: свежие гари очень тёмные и часто попадают именно в него.
+# Class 2 is NOT excluded: fresh burn scars are very dark and are often classified as it.
 SCL_VALID_CLASSES = tuple(int(x) for x in _list("SCL_VALID_CLASSES", "2,4,5,7"))

@@ -1,4 +1,4 @@
-"""Геометрия: сетка 20 м в UTM, площадь, маска области, растр -> полигоны."""
+"""Geometry: 20 m UTM grid, area, area mask, raster -> polygons."""
 from __future__ import annotations
 
 import math
@@ -44,7 +44,7 @@ class Grid:
 
 
 def make_grid(geom_wgs84: BaseGeometry, pixel_m: float) -> tuple[Grid, BaseGeometry]:
-    """Сетка в UTM-зоне центра области, выровненная на pixel_m. Возвращает сетку и геометрию в UTM."""
+    """Grid in the UTM zone of the area centroid, aligned to pixel_m. Returns the grid and the geometry in UTM."""
     c = geom_wgs84.centroid
     crs = utm_crs_for(c.x, c.y)
     to_utm = Transformer.from_crs(4326, crs, always_xy=True).transform
@@ -60,7 +60,7 @@ def make_grid(geom_wgs84: BaseGeometry, pixel_m: float) -> tuple[Grid, BaseGeome
 
 
 def aoi_mask(grid: Grid, geom_utm: BaseGeometry) -> np.ndarray:
-    """True внутри области (центр пикселя внутри полигона)."""
+    """True inside the area (pixel centre inside the polygon)."""
     return features.geometry_mask([mapping(geom_utm)], out_shape=grid.shape, transform=grid.transform, invert=True)
 
 
@@ -71,14 +71,14 @@ def vectorize(
     min_area_m2: float,
     simplify_m: float,
 ):
-    """Маска классов -> список (class_value, polygon_utm, pixel_mask). 8-связность, фильтр площади, упрощение."""
+    """Class mask -> list of (class_value, polygon_utm, pixel_mask). 8-connectivity, area filter, simplification."""
     out = []
     for geom, val in features.shapes(classes, mask=classes > 0, transform=grid.transform, connectivity=8):
         poly = shape(geom)
         if poly.area < min_area_m2:
             continue
         simp = poly.simplify(simplify_m, preserve_topology=True).intersection(geom_utm)
-        # Мультиполигоны режем на части: тиммейту отдаём только простые Polygon.
+        # Split multipolygons into parts: clients only receive simple Polygons.
         parts = getattr(simp, "geoms", [simp])
         for part in parts:
             if part.geom_type != "Polygon" or part.area < min_area_m2:

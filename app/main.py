@@ -1,4 +1,4 @@
-"""HTTP API сервиса поиска изменений по снимкам Sentinel-2."""
+"""HTTP API of the Sentinel-2 change-detection service."""
 from __future__ import annotations
 
 import json
@@ -24,7 +24,7 @@ from .sentinel import NoScenesError, UpstreamError
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 class UTF8JSONResponse(JSONResponse):
-    # PowerShell 5.1 без charset читает JSON как Latin-1 -> кракозябры.
+    # Without a charset, PowerShell 5.1 decodes JSON as Latin-1 -> garbled text.
     media_type = "application/json; charset=utf-8"
 
 
@@ -33,8 +33,8 @@ app = FastAPI(
     title="CASSINI Satellite Change Detection",
     version="0.1.0",
     description=(
-        "Находит изменения (возможные гари, потерю растительности) между двумя периодами по снимкам "
-        "Sentinel-2 L2A и отдаёт GeoJSON (WGS84, [lon, lat]). vegetation_loss может быть обычной уборкой урожая."
+        "Finds changes (possible burn scars, vegetation loss) between two periods using "
+        "Sentinel-2 L2A imagery and returns GeoJSON (WGS84, [lon, lat]). vegetation_loss may be a normal harvest."
     ),
 )
 @app.exception_handler(StarletteHTTPException)
@@ -64,7 +64,7 @@ class Period(BaseModel):
     @model_validator(mode="after")
     def _order(self):
         if self.from_ > self.to:
-            raise ValueError("'from' должен быть не позже 'to'")
+            raise ValueError("'from' must not be later than 'to'")
         return self
 
 
@@ -76,14 +76,14 @@ class PolygonGeometry(BaseModel):
     @classmethod
     def _coords(cls, v):
         if not v or len(v[0]) < 4:
-            raise ValueError("Полигон должен иметь минимум 4 точки (замкнутое кольцо)")
+            raise ValueError("A polygon needs at least 4 points (closed ring)")
         for ring in v:
             for pt in ring:
                 if len(pt) < 2:
-                    raise ValueError("Каждая точка — [lon, lat]")
+                    raise ValueError("Each point is [lon, lat]")
                 lon, lat = pt[0], pt[1]
                 if not (-180 <= lon <= 180 and -90 <= lat <= 90):
-                    raise ValueError(f"Точка {pt} вне диапазона. Порядок координат: [lon, lat]")
+                    raise ValueError(f"Point {pt} is out of range. Coordinate order: [lon, lat]")
         return v
 
 
@@ -115,16 +115,16 @@ def health():
 def create_analysis(req: AnalysisRequest):
     geom = shape(req.geometry.model_dump())
     if not geom.is_valid:
-        raise HTTPException(400, f"Некорректный полигон: {explain_validity(geom)}")
+        raise HTTPException(400, f"Invalid polygon: {explain_validity(geom)}")
     area = geodesic_area_km2(geom)
     if area > settings.max_area_km2:
-        raise HTTPException(400, f"Площадь {area:.1f} км² больше лимита {settings.max_area_km2} км²")
+        raise HTTPException(400, f"Area {area:.1f} km2 exceeds the limit of {settings.max_area_km2} km2")
     if area <= 0:
-        raise HTTPException(400, "Нулевая площадь полигона")
+        raise HTTPException(400, "Polygon has zero area")
     if req.before.to >= req.after.from_:
-        raise HTTPException(400, "Период 'before' должен закончиться раньше начала 'after'")
+        raise HTTPException(400, "The 'before' period must end before the 'after' period starts")
     if req.after.to > date.today():
-        raise HTTPException(400, "Период 'after' заканчивается в будущем")
+        raise HTTPException(400, "The 'after' period ends in the future")
     try:
         return analysis.run_analysis(
             req.area_id, geom,
@@ -134,7 +134,7 @@ def create_analysis(req: AnalysisRequest):
     except NoScenesError as e:
         raise HTTPException(422, str(e)) from e
     except UpstreamError as e:
-        raise HTTPException(502, f"Внешний источник данных недоступен: {e}") from e
+        raise HTTPException(502, f"Upstream data source unavailable: {e}") from e
 
 
 @app.get("/api/analyses")
@@ -146,17 +146,17 @@ def list_analyses():
 def get_analysis(analysis_id: str):
     r = analysis.load_result(analysis_id)
     if r is None:
-        raise HTTPException(404, "Анализ не найден")
+        raise HTTPException(404, "Analysis not found")
     return r
 
 
 @app.get("/api/analyses/{analysis_id}/images/{name}.png")
 def get_image(analysis_id: str, name: Literal["before", "after", "mask"]):
     if not analysis.ID_RE.match(analysis_id):
-        raise HTTPException(404, "Не найдено")
+        raise HTTPException(404, "Not found")
     p = settings.results_dir / analysis_id / f"{name}.png"
     if not p.exists():
-        raise HTTPException(404, "Картинка не найдена")
+        raise HTTPException(404, "Image not found")
     return FileResponse(p, media_type="image/png")
 
 
@@ -165,7 +165,7 @@ def latest_for_area(area_id: str):
     for item in analysis.list_results():
         if item["area_id"] == area_id:
             return analysis.load_result(item["analysis_id"])
-    raise HTTPException(404, f"Для area_id '{area_id}' анализов нет")
+    raise HTTPException(404, f"No analyses for area_id '{area_id}'")
 
 
 DEMO_FILE = settings.examples_dir / "demo.geojson"
@@ -174,9 +174,9 @@ DEMO_IMG_DIR = settings.examples_dir / "demo"
 
 @app.get("/api/demo")
 def demo():
-    """Сохранённый реальный результат (Дадия, Эврос, пожар 2023). Работает без интернета."""
+    """Saved real result (Dadia, Evros, 2023 fire). Works offline."""
     if not DEMO_FILE.exists():
-        raise HTTPException(404, "examples/demo.geojson отсутствует")
+        raise HTTPException(404, "examples/demo.geojson is missing")
     return json.loads(DEMO_FILE.read_text(encoding="utf-8"))
 
 
@@ -184,5 +184,5 @@ def demo():
 def demo_image(name: Literal["before", "after", "mask"]):
     p = DEMO_IMG_DIR / f"{name}.png"
     if not p.exists():
-        raise HTTPException(404, "Картинка не найдена")
+        raise HTTPException(404, "Image not found")
     return FileResponse(p, media_type="image/png")

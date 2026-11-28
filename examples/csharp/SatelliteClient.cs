@@ -1,8 +1,8 @@
-// Пример клиента для .NET 8+ (System.Net.Http.Json, System.Text.Json).
-// Использование:
+// Example client for .NET 8+ (System.Net.Http.Json, System.Text.Json).
+// Usage:
 //   var client = new SatelliteClient("http://127.0.0.1:8000");
 //   var fc = await client.AnalyzeAsync("field-1", ring, ("2023-07-15","2023-08-18"), ("2023-09-01","2023-09-25"));
-//   foreach (var f in fc.Features) Console.WriteLine($"{f.Properties.Class} {f.Properties.AreaHa} га");
+//   foreach (var f in fc.Features) Console.WriteLine($"{f.Properties.Class} {f.Properties.AreaHa} ha");
 
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -14,11 +14,11 @@ public sealed class SatelliteClient
 
     public SatelliteClient(string baseUrl)
     {
-        // Анализ идёт синхронно и занимает ~30–60 с, поэтому таймаут большой.
+        // The analysis runs synchronously and takes ~30-60 s, hence the long timeout.
         _http = new HttpClient { BaseAddress = new Uri(baseUrl), Timeout = TimeSpan.FromMinutes(5) };
     }
 
-    /// <param name="ring">Замкнутое кольцо полигона, каждая точка [lon, lat] (сначала долгота!).</param>
+    /// <param name="ring">Closed polygon ring, each point is [lon, lat] (longitude first!).</param>
     public async Task<AnalysisResult> AnalyzeAsync(string areaId, double[][] ring,
         (string From, string To) before, (string From, string To) after, CancellationToken ct = default)
     {
@@ -31,7 +31,7 @@ public sealed class SatelliteClient
         using var resp = await _http.PostAsJsonAsync("/api/analyses", request, ct);
         if (!resp.IsSuccessStatusCode)
         {
-            // 400 = неверный запрос (площадь, даты), 422 = неверный JSON / нет сцен, 502 = упал внешний STAC/S3
+            // 400 = bad request (area, dates), 422 = invalid JSON / no scenes, 502 = upstream STAC/S3 failure
             var body = await resp.Content.ReadAsStringAsync(ct);
             throw new HttpRequestException($"Satellite API {(int)resp.StatusCode}: {body}");
         }
@@ -45,7 +45,7 @@ public sealed class SatelliteClient
         _http.GetFromJsonAsync<AnalysisResult>($"/api/areas/{Uri.EscapeDataString(areaId)}/latest", ct);
 }
 
-// ---- запрос ----
+// ---- request ----
 public record AnalysisRequest(
     [property: JsonPropertyName("area_id")] string AreaId,
     [property: JsonPropertyName("geometry")] PolygonGeometry Geometry,
@@ -60,7 +60,7 @@ public record Period(
     [property: JsonPropertyName("from")] string From,
     [property: JsonPropertyName("to")] string To);
 
-// ---- ответ (только основные поля) ----
+// ---- response (main fields only) ----
 public record AnalysisResult(
     [property: JsonPropertyName("analysis_id")] string AnalysisId,
     [property: JsonPropertyName("area_id")] string AreaId,

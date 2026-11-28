@@ -1,4 +1,4 @@
-"""Поиск сцен в STAC и чтение окон из COG прямо на целевую сетку."""
+"""STAC scene search and reading COG windows straight onto the target grid."""
 from __future__ import annotations
 
 import logging
@@ -19,7 +19,7 @@ from .indices import dn_to_reflectance
 
 log = logging.getLogger(__name__)
 
-# Настройки GDAL для чтения COG по HTTP: только нужные блоки, таймауты и повторы.
+# GDAL settings for reading COGs over HTTP: only the needed blocks, timeouts and retries.
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
 os.environ.setdefault("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".tif,.TIF")
 os.environ.setdefault("AWS_NO_SIGN_REQUEST", "YES")
@@ -33,16 +33,16 @@ REFLECTANCE_BANDS = ("red", "green", "blue", "nir", "swir22")
 
 
 class UpstreamError(Exception):
-    """Ошибка внешнего источника (STAC / S3). API превращает её в 502."""
+    """Upstream data source error (STAC / S3). The API turns it into 502."""
 
 
 class NoScenesError(Exception):
-    """За период нет ни одной подходящей сцены (API -> 422)."""
+    """No suitable scene for the period (API -> 422)."""
 
 
 @dataclass
 class Acquisition:
-    """Одна дата съёмки: один или несколько тайлов, которые склеиваются."""
+    """One acquisition date: one or more tiles that get mosaicked together."""
     date: str
     items: list = field(default_factory=list)
 
@@ -58,13 +58,13 @@ def _retry(fn, what: str):
             return fn()
         except Exception as e:  # noqa: BLE001
             last = e
-            log.warning("%s: попытка %d/%d не удалась: %s", what, attempt, settings.http_retries, e)
+            log.warning("%s: attempt %d/%d failed: %s", what, attempt, settings.http_retries, e)
             time.sleep(min(2 ** attempt, 8))
     raise UpstreamError(f"{what}: {last}")
 
 
 def search(bbox: list[float], date_from: str, date_to: str) -> list[Acquisition]:
-    """Ищет сцены и группирует их по дате (+спутнику). Сортировка по облачности тайла."""
+    """Searches scenes and groups them by date (+platform). Sorted by tile cloud cover."""
     from pystac_client import Client
     from pystac_client.stac_api_io import StacApiIO
 
@@ -118,7 +118,7 @@ def _read_one(href: str, grid: Grid, resampling: Resampling, nodata: int) -> np.
 
 
 def read_scl(acq: Acquisition, grid: Grid) -> np.ndarray:
-    """SCL на сетке; тайлы одной даты склеиваются (берётся первый не-nodata)."""
+    """SCL on the grid; tiles of the same date are mosaicked (first non-nodata value wins)."""
     out = np.zeros(grid.shape, dtype="uint8")
     for it in acq.items:
         arr = _read_one(it.assets["scl"].href, grid, Resampling.nearest, 0)
@@ -128,7 +128,7 @@ def read_scl(acq: Acquisition, grid: Grid) -> np.ndarray:
 
 
 def read_reflectance(acq: Acquisition, grid: Grid, bands=REFLECTANCE_BANDS) -> dict[str, np.ndarray]:
-    """Отражение (float32, NaN = nodata) для нужных каналов на сетке, с мозаикой тайлов."""
+    """Reflectance (float32, NaN = nodata) for the requested bands on the grid, with tile mosaicking."""
     jobs = [(b, it) for b in bands for it in acq.items]
 
     def job(arg):

@@ -1,4 +1,4 @@
-"""Чистая математика без сети: индексы, маски SCL, классификация. Покрыто юнит-тестами."""
+"""Pure maths, no network: indices, SCL masks, classification. Covered by unit tests."""
 from __future__ import annotations
 
 import numpy as np
@@ -12,14 +12,14 @@ CLASS_NAMES = {CLASS_BURN: "possible_burn", CLASS_VEG_LOSS: "vegetation_loss"}
 
 
 def dn_to_reflectance(dn: np.ndarray, scale: float, offset: float, nodata: int = 0) -> np.ndarray:
-    """DN -> отражение. offset применяется один раз; nodata -> NaN."""
+    """DN -> reflectance. The offset is applied exactly once; nodata -> NaN."""
     out = dn.astype("float32") * np.float32(scale) + np.float32(offset)
     out[dn == nodata] = np.nan
     return out
 
 
 def normalized_difference(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """(a - b) / (a + b); при нулевом знаменателе или NaN -> NaN."""
+    """(a - b) / (a + b); zero denominator or NaN -> NaN."""
     a = a.astype("float32")
     b = b.astype("float32")
     denom = a + b
@@ -38,7 +38,7 @@ def nbr(nir: np.ndarray, swir2: np.ndarray) -> np.ndarray:
 
 
 def scl_clear_mask(scl: np.ndarray, valid_classes=SCL_VALID_CLASSES) -> np.ndarray:
-    """True там, где пиксель пригоден (не nodata, не облако, не тень, не снег, не вода)."""
+    """True where the pixel is usable (not nodata, cloud, shadow, snow or water)."""
     return np.isin(scl, np.asarray(valid_classes, dtype=scl.dtype))
 
 
@@ -50,7 +50,7 @@ def classify(
     valid: np.ndarray,
     t: Thresholds,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Возвращает (classes uint8, dndvi, dnbr). dndvi = NDVI_до - NDVI_после (>0 = потеря)."""
+    """Returns (classes uint8, dndvi, dnbr). dndvi = NDVI_before - NDVI_after (>0 = loss)."""
     dnbr = nbr_before - nbr_after
     dndvi = ndvi_before - ndvi_after
     ok = valid & np.isfinite(dnbr) & np.isfinite(dndvi)
